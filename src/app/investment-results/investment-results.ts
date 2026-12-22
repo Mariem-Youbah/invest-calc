@@ -4,7 +4,8 @@ import { InvestmentService } from '../investment.service';
 
 @Component({
   selector: 'app-investment-results',
-  imports: [CurrencyPipe],
+  //imports: [CurrencyPipe],
+  standalone: false,
   templateUrl: './investment-results.html',
   styleUrl: './investment-results.css',
 })

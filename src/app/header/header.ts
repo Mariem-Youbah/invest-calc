@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
 
 @Component({
-  imports: [],
+  //imports: [],
+  standalone: false,
   selector: 'app-header',
   styleUrl: './header.css',
   templateUrl: './header.html',
