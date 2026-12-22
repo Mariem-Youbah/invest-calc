@@ -2,7 +2,7 @@
 
 **Module :** Angular — **Projet :** `invest-calc`
 
-> Les codes d'erreur marqués « (à vérifier) » n'ont pas été relevés à l'écran : relis-les dans ton VS Code avant de rendre.
+> Les codes d'erreur marqués « (à vérifier) » n'ont pas été relevés à l'écran : relis-les dans VS Code avant de rendre.
 
 ---
 
@@ -42,7 +42,7 @@
 
 - **Étape 2 (`{{ row.valueEndOfYear | currency }}`)** : la devise affichée par défaut est le **dollar US** (`$117,000.00`).
 - **D'où vient la virgule des milliers ?** De la locale par défaut `en-US` (`LOCALE_ID`), où la virgule sépare les milliers et le point les décimales.
-- **Expérience (retrait de `CurrencyPipe` des imports)** : erreur **NG8004** (à vérifier), indiquant que le pipe `currency` est introuvable ; le compilateur suggère d'importer `CurrencyPipe` depuis `@angular/common` et de l'ajouter au tableau `imports`.
+- **Expérience (retrait de `CurrencyPipe` des imports)** : erreur **NG8004**, message relevé : `No pipe found with name 'currency'. To fix this, import the "CurrencyPipe" class from "@angular/common" and add it to the "imports" array of the module declaring the component.` Le compilateur suggère donc d'importer `CurrencyPipe` depuis `@angular/common` et de l'ajouter au tableau `imports`.
 
 ## Exercice 5.7 — Service
 
@@ -91,3 +91,31 @@
 **8. Intérêt de séparer un signal privé modifiable et une vue publique en lecture seule.** Seul le service peut modifier l'état : pas de modification involontaire depuis un composant, une source unique de vérité, un flux de données prévisible (les composants lisent, le service écrit), et les erreurs sont détectées à la compilation.
 
 **9. Pourquoi `isValid` (un `computed`) n'a pas besoin d'être recalculé à la main ?** Un `computed` mémorise son résultat et suit automatiquement les signals qu'il lit (`duration`, `initialInvestment`, `annualInvestment`). Quand l'un d'eux change, Angular invalide le `computed`, qui est recalculé à la prochaine lecture, et le template (message d'erreur, `[disabled]`) est mis à jour.
+
+
+---
+
+## 9. Bonus
+
+### Bonus 1 — Montants à la française
+
+`app.config.ts` : `registerLocaleData(localeFr)` et `{ provide: LOCALE_ID, useValue: 'fr' }`. Le montant s'affiche `117 000 MRU` (espace comme séparateur de milliers, symbole après le montant).
+
+**Que se passe-t-il si on fournit `LOCALE_ID` sans appeler `registerLocaleData` ?** Angular ne dispose pas des données de la locale `fr` (elles ne sont pas incluses par défaut, seule `en-US` l'est) et lève une erreur à l'exécution, du type `NG0701: Missing locale data for the locale "fr"` (code à vérifier en commentant temporairement `registerLocaleData(localeFr)`).
+
+### Bonus 2 — Synthèse
+
+Trois `computed` dans `InvestmentService` (`finalValue`, `totalInvested`, `totalInterest`), calculés à partir de la dernière ligne du tableau et exposés dans `InvestmentResults`. Avec 100 000 / 12 000 / 5 / 10 : valeur finale 313 824 MRU, total investi 220 000 MRU, total des intérêts 93 824 MRU (313 824 − 220 000 = 93 824).
+
+### Bonus 3 — Mise en évidence
+
+`<tr [class.highlight]="row.interest > row.annualInvestment">` avec une classe CSS `.highlight`. Avec 100 000 / 12 000 / 5 / 10, les lignes 9 et 10 sont colorées : les intérêts de l'année (13 117 puis 14 373) dépassent le versement annuel de 12 000, ce qui n'est pas le cas pour l'année 8 (11 921).
+
+### Bonus 4 — Migration vers les NgModules (branche `bonus-ngmodules`)
+
+- Les composants `App`, `Header`, `UserInput` et `InvestmentResults` passent en `standalone: false` et perdent leur tableau `imports` : leurs dépendances sont portées par le module qui les déclare.
+- `UserInputModule` **déclare** `UserInput`, **importe** `FormsModule` (pour `ngModel` et `ngSubmit`) et **exporte** `UserInput`.
+- `AppModule` déclare `App`, `Header` et `InvestmentResults`, importe `BrowserModule`, `CommonModule` (pour le pipe `currency`) et `UserInputModule`, fournit `LOCALE_ID`, et désigne `App` dans `bootstrap`.
+- `main.ts` utilise `bootstrapModule(AppModule)` à la place de `bootstrapApplication`, et `app.config.ts` est supprimé.
+- `ng build` passe sans erreur.
+- **Erreurs rencontrées** : `TS2307` (module introuvable), `NG8001` (élément inconnu) et `NG8004` (pipe `currency` introuvable). Elles avaient une cause unique : `user-input-module.ts` avait été créé par le CLI dans un sous-dossier (`user-input/user-input/`), donc `AppModule` ne pouvait pas l'importer ni se compiler. Après avoir déplacé le fichier au bon endroit, toutes les erreurs ont disparu. Un message `UserInput is declared by more than one NgModule` est resté affiché par VS Code à cause d'un diagnostic périmé, résolu en relançant l'éditeur.
