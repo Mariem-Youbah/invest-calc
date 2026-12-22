@@ -1,0 +1,35 @@
+<form (ngSubmit)="onSubmit()">
+  <div class="input-group">
+    <p>
+      <label for="initial-investment">Capital initial</label>
+      <input id="initial-investment" name="initial-investment" type="number"
+             [(ngModel)]="initialInvestment" />
+    </p>
+    <p>
+      <label for="annual-investment">Versement annuel</label>
+      <input id="annual-investment" name="annual-investment" type="number"
+             [(ngModel)]="annualInvestment" />
+    </p>
+  </div>
+  <div class="input-group">
+    <p>
+      <label for="expected-return">Rendement attendu (%)</label>
+      <input id="expected-return" name="expected-return" type="number"
+             [(ngModel)]="expectedReturn" />
+    </p>
+    <p>
+      <label for="duration">Durée (années)</label>
+      <input id="duration" name="duration" type="number"
+             [(ngModel)]="duration" />
+    </p>
+  </div>
+
+  @if (!isValid()) {
+    <p class="error">La durée doit être comprise entre 1 et 50 ans et les montants positifs.</p>
+  }
+
+  <p class="actions">
+    <button type="button" class="secondary" (click)="onReset()">Réinitialiser</button>
+    <button type="submit" [disabled]="!isValid()">Calculer</button>
+  </p>
+</form>

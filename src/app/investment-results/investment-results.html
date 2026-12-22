@@ -1,0 +1,33 @@
+@if (results(); as rows) {
+  <table>
+    <thead>
+      <tr>
+        <th>Année</th>
+        <th>Valeur du placement</th>
+        <th>Intérêts (année)</th>
+        <th>Intérêts cumulés</th>
+        <th>Capital investi</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows; track row.year) {
+        <tr [class.highlight]="row.interest > row.annualInvestment">
+          <td>{{ row.year }}</td>
+          <td>{{ row.valueEndOfYear | currency: 'MRU' : 'symbol' : '1.0-0' }}</td>
+          <td>{{ row.interest | currency: 'MRU' : 'symbol' : '1.0-0' }}</td>
+          <td>{{ row.totalInterest | currency: 'MRU' : 'symbol' : '1.0-0' }}</td>
+          <td>{{ row.totalAmountInvested | currency: 'MRU' : 'symbol' : '1.0-0' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <section class="summary">
+    <p>Valeur finale : <strong>{{ finalValue() | currency: 'MRU' : 'symbol' : '1.0-0' }}</strong></p>
+    <p>Total investi : <strong>{{ totalInvested() | currency: 'MRU' : 'symbol' : '1.0-0' }}</strong></p>
+    <p>Total des intérêts : <strong>{{ totalInterest() | currency: 'MRU' : 'symbol' : '1.0-0' }}</strong></p>
+  </section>
+
+} @else {
+  <p class="center">Saisissez vos paramètres puis cliquez sur « Calculer ».</p>
+}

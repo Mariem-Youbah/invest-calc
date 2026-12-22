@@ -1,0 +1,30 @@
+table {
+  max-width: 50rem;
+  margin: 2rem auto;
+  padding: 1rem;
+  table-layout: fixed;
+  border-spacing: 1rem;
+  text-align: right;
+}
+
+thead {
+  font-size: 0.7rem;
+  color: #3c1187;
+}
+
+tbody {
+  font-size: 0.85rem;
+  color: #010b09;
+}
+
+.summary {
+  max-width: 30rem;
+  margin: 1rem auto 2rem;
+  text-align: center;
+  color: #c2e9e0;
+}
+
+tr.highlight {
+  color: #1b0ddfd4;
+  font-weight: bold;
+}
